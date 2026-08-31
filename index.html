@@ -489,7 +489,7 @@
     transition:background .16s,color .16s,border-color .16s;
   }
   .sp-preset-add:hover{background:var(--surface-2);color:var(--ink);border-color:var(--ink);}
-  .sp-edit-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:8px;}
+  .sp-edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;}
   @media (max-width:480px){.sp-edit-grid{grid-template-columns:1fr;}}
   .sp-edit-card{
     background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
@@ -804,11 +804,11 @@
           <button class="act act--ghost" id="clear-status">비우기</button>
         </div>
         <div class="dockset" data-dock="input">
-          <button class="act act--primary" id="copy-status">
+          <button class="act act--primary" id="copy-input">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-            HTML 복사
+            복사
           </button>
-          <button class="act act--ghost" id="clear-status">비우기</button>
+          <button class="act act--ghost" id="clear-input">비우기</button>
         </div>
       </div>
     </div>
