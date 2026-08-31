@@ -489,23 +489,22 @@
     transition:background .16s,color .16s,border-color .16s;
   }
   .sp-preset-add:hover{background:var(--surface-2);color:var(--ink);border-color:var(--ink);}
-  .sp-edit-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:8px;}
-  @media (max-width:480px){.sp-edit-grid{grid-template-columns:1fr;}}
+  .sp-edit-grid{display:flex;flex-direction:column;gap:6px;margin-top:8px;}
   .sp-edit-card{
-    background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-sm);
-    padding:10px 12px;display:flex;flex-direction:column;gap:6px;
+    background:var(--surface-2);border:1px solid var(--line);border-radius:var(--radius-xs);
+    padding:8px 10px;
   }
   .sp-edit-card__head{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;}
   .sp-edit-card__head input[type=text]{
-    width:24px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    border-radius:5px;height:24px;text-align:center;font-size:13px;padding:0;
-    font-family:inherit;
+    width:28px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:5px;height:28px;text-align:center;font-size:14px;padding:0;
+    font-family:inherit;flex:none;
   }
   .sp-edit-card__head input[type=text].sp-name-input{
-    width:auto;flex:1;text-align:left;font-size:12px;font-weight:600;padding:0 6px;
+    width:0;flex:1;text-align:left;font-size:12px;font-weight:600;padding:0 8px;min-width:0;
   }
   .sp-color-pick{
-    position:relative;width:24px;height:24px;border-radius:6px;overflow:hidden;
+    position:relative;width:28px;height:28px;border-radius:6px;overflow:hidden;
     border:1px solid var(--line);flex:none;cursor:pointer;
   }
   .sp-color-pick input[type=color]{
@@ -553,6 +552,9 @@
     color:var(--surface);
   }
   .sp-attach__text{font-size:12px;font-weight:600;color:var(--ink-2);}
+  .sp-bottom-row{display:flex;gap:8px;align-items:stretch;margin-top:14px;}
+  .sp-bottom-row .sp-attach{flex:1;margin-top:0;}
+  .sp-bottom-row .mini{flex:none;height:auto;padding:0 14px;}
   .sp-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   @media (max-width:480px){.sp-input-grid{grid-template-columns:1fr;}}
   .sp-full{grid-column:1/-1;}
@@ -740,11 +742,14 @@
         </div>
 
 
-        <label class="sp-attach">
-          <input type="checkbox" id="sp-attach-chk">
-          <span class="sp-attach__mark"></span>
-          <span class="sp-attach__text">로그 백업에 포함</span>
-        </label>
+        <div class="sp-bottom-row">
+          <label class="sp-attach">
+            <input type="checkbox" id="sp-attach-chk">
+            <span class="sp-attach__mark"></span>
+            <span class="sp-attach__text">로그 백업에 포함</span>
+          </label>
+          <button class="mini is-danger" id="sp-clear-all">전체 비우기</button>
+        </div>
 
         <details class="fold" style="margin-top:10px">
           <summary>미리보기<svg class="fold__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>
@@ -1481,7 +1486,9 @@
       spRenderPreview();
       if(spT) clearTimeout(spT); spT=setTimeout(spSaveInputs,400);
     });
+    $(id).addEventListener('blur',spSaveInputs);
   });
+  window.addEventListener('beforeunload',spSaveInputs);
 
   $('copy-status').addEventListener('click',function(){
     var html=spBuildHTML();
@@ -1490,6 +1497,13 @@
     copyText(html,'상태창 HTML을 복사했어요.');
   });
   $('clear-status').addEventListener('click',function(){
+    var any=$('sp-outfit1').value||$('sp-pose1').value||$('sp-kao1').value||$('sp-outfit2').value||$('sp-pose2').value||$('sp-kao2').value||$('sp-thinking').value||$('sp-etc').value;
+    if(!any) return;
+    if(!confirm('상태창 입력을 비울까요?')) return;
+    ['sp-outfit1','sp-pose1','sp-kao1','sp-outfit2','sp-pose2','sp-kao2','sp-thinking','sp-etc'].forEach(function(id){ $(id).value=''; });
+    spSaveInputs(); spRenderPreview();
+  });
+  $('sp-clear-all').addEventListener('click',function(){
     var any=$('sp-outfit1').value||$('sp-pose1').value||$('sp-kao1').value||$('sp-outfit2').value||$('sp-pose2').value||$('sp-kao2').value||$('sp-thinking').value||$('sp-etc').value;
     if(!any) return;
     if(!confirm('상태창 입력을 비울까요?')) return;
