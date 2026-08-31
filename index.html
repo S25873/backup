@@ -464,6 +464,9 @@
   .sp-preview-box .sp-section-label{font-size:12px;font-weight:600;color:#333;margin-bottom:4px}
   .sp-preview-box .sp-thought{font-size:12px;color:#666}
   .sp-preview-box .sp-content{font-size:12px;color:#666}
+  .sp-preview-box .sp-etc-line{font-size:12px;color:#666;margin-bottom:3px}
+  .sp-preview-box .sp-etc-line:last-child{margin-bottom:0}
+  .sp-preview-box .sp-etc-line::before{content:"\00B7";font-size:12px;color:#ccc;margin-right:5px}
 
   /* ============================================================ 상태창 생성 */
   .sp-presets{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:10px;}
@@ -1421,7 +1424,7 @@
     var thinking=$('sp-thinking').value.trim(), etc=$('sp-etc').value.trim();
     var thinkH=spEsc(thinking).replace(/\n/g,'<br>');
     var etcLines=etc.split('\n').filter(function(l){return l.trim();});
-    var etcH=etcLines.map(function(l){return '· '+spEsc(l.trim());}).join('<br>');
+    var etcH=etcLines.map(function(l){return '<div class="sp-etc-line">'+spEsc(l.trim())+'</div>';}).join('\n');
     var h='';
     h+='<div class="sp-wrap">\n';
     h+='<div class="sp-titlebar"><span class="sp-dots"><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span></span><span class="sp-filename">Status.txt</span></div>\n';
@@ -1464,6 +1467,7 @@
     s+='.sp-section{padding:10px 16px;border-bottom:1px solid #eee}.sp-section:last-child{border-bottom:none}\n';
     s+='.sp-section-label{font-size:12px;font-weight:600;color:#333;margin-bottom:4px}\n';
     s+='.sp-thought{font-size:12px;color:#666}.sp-content{font-size:12px;color:#666}\n';
+    s+='.sp-etc-line{font-size:12px;color:#666;margin-bottom:3px}.sp-etc-line:last-child{margin-bottom:0}.sp-etc-line::before{content:"\\00B7";font-size:12px;color:#ccc;margin-right:5px}\n';
     s+='@media(max-width:480px){.sp-chars{display:block}.sp-char+.sp-char{border-left:none;border-top:1px solid #eee}}\n';
     s+='</style>';
     return s;
