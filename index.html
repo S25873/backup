@@ -462,7 +462,7 @@
   .sp-preview-box .sp-section{padding:10px 16px;border-bottom:1px solid #eee}
   .sp-preview-box .sp-section:last-child{border-bottom:none}
   .sp-preview-box .sp-section-label{font-size:12px;font-weight:600;color:#333;margin-bottom:4px}
-  .sp-preview-box .sp-thought{font-size:12px;color:#666;font-style:italic}
+  .sp-preview-box .sp-thought{font-size:12px;color:#666}
   .sp-preview-box .sp-content{font-size:12px;color:#666}
 
   /* ============================================================ 상태창 생성 */
@@ -742,14 +742,11 @@
         </div>
 
 
-        <div class="sp-bottom-row">
-          <label class="sp-attach">
-            <input type="checkbox" id="sp-attach-chk">
-            <span class="sp-attach__mark"></span>
-            <span class="sp-attach__text">로그 백업에 포함</span>
-          </label>
-          <button class="mini is-danger" id="sp-clear-all">전체 비우기</button>
-        </div>
+        <label class="sp-attach">
+          <input type="checkbox" id="sp-attach-chk">
+          <span class="sp-attach__mark"></span>
+          <span class="sp-attach__text">로그 백업에 포함</span>
+        </label>
 
         <details class="fold" style="margin-top:10px">
           <summary>미리보기<svg class="fold__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>
@@ -1423,7 +1420,8 @@
     var o2=spEsc($('sp-outfit2').value.trim()), p2=spEsc($('sp-pose2').value.trim()), k2=spEsc($('sp-kao2').value.trim());
     var thinking=$('sp-thinking').value.trim(), etc=$('sp-etc').value.trim();
     var thinkH=spEsc(thinking).replace(/\n/g,'<br>');
-    var etcH=spEsc(etc).replace(/\n/g,'<br>');
+    var etcLines=etc.split('\n').filter(function(l){return l.trim();});
+    var etcH=etcLines.map(function(l){return '· '+spEsc(l.trim());}).join('<br>');
     var h='';
     h+='<div class="sp-wrap">\n';
     h+='<div class="sp-titlebar"><span class="sp-dots"><span class="sp-dot"></span><span class="sp-dot"></span><span class="sp-dot"></span></span><span class="sp-filename">Status.txt</span></div>\n';
@@ -1465,7 +1463,7 @@
     s+='.sp-char-kaomoji{display:inline-block;font-size:12px;color:#666;background:#f5f5f5;border-radius:6px;padding:3px 10px;margin-top:auto}\n';
     s+='.sp-section{padding:10px 16px;border-bottom:1px solid #eee}.sp-section:last-child{border-bottom:none}\n';
     s+='.sp-section-label{font-size:12px;font-weight:600;color:#333;margin-bottom:4px}\n';
-    s+='.sp-thought{font-size:12px;color:#666;font-style:italic}.sp-content{font-size:12px;color:#666}\n';
+    s+='.sp-thought{font-size:12px;color:#666}.sp-content{font-size:12px;color:#666}\n';
     s+='@media(max-width:480px){.sp-chars{display:block}.sp-char+.sp-char{border-left:none;border-top:1px solid #eee}}\n';
     s+='</style>';
     return s;
@@ -1497,13 +1495,6 @@
     copyText(html,'상태창 HTML을 복사했어요.');
   });
   $('clear-status').addEventListener('click',function(){
-    var any=$('sp-outfit1').value||$('sp-pose1').value||$('sp-kao1').value||$('sp-outfit2').value||$('sp-pose2').value||$('sp-kao2').value||$('sp-thinking').value||$('sp-etc').value;
-    if(!any) return;
-    if(!confirm('상태창 입력을 비울까요?')) return;
-    ['sp-outfit1','sp-pose1','sp-kao1','sp-outfit2','sp-pose2','sp-kao2','sp-thinking','sp-etc'].forEach(function(id){ $(id).value=''; });
-    spSaveInputs(); spRenderPreview();
-  });
-  $('sp-clear-all').addEventListener('click',function(){
     var any=$('sp-outfit1').value||$('sp-pose1').value||$('sp-kao1').value||$('sp-outfit2').value||$('sp-pose2').value||$('sp-kao2').value||$('sp-thinking').value||$('sp-etc').value;
     if(!any) return;
     if(!confirm('상태창 입력을 비울까요?')) return;
