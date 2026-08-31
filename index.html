@@ -503,10 +503,35 @@
   .sp-field input[type=text]:focus,.sp-field textarea:focus{
     border-color:var(--ink);outline:none;box-shadow:0 0 0 3px var(--accent-soft);
   }
-  .sp-field textarea{min-height:48px;}
+  .sp-field textarea{min-height:36px;}
   .sp-inputs{margin-top:12px;}
-  .sp-char-inputs{margin-bottom:14px;}
-  .sp-char-inputs .section__head{margin-bottom:8px;}
+  .sp-char-inputs{margin-bottom:10px;}
+  .sp-char-inputs .section__head{margin-bottom:6px;}
+  .sp-attach{
+    display:flex;align-items:center;gap:8px;
+    margin-top:14px;padding:10px 14px;cursor:pointer;user-select:none;
+    border:1px solid var(--line);border-radius:var(--radius-sm);
+    background:var(--surface);transition:background .16s,border-color .16s;
+  }
+  .sp-attach:hover{background:var(--surface-2);}
+  .sp-attach input[type=checkbox]{display:none;}
+  .sp-attach__mark{
+    width:18px;height:18px;flex:none;
+    border:1.5px solid var(--line-strong);border-radius:5px;
+    display:grid;place-items:center;
+    transition:background .16s,border-color .16s;
+  }
+  .sp-attach__mark::after{
+    content:'✓';font-size:11px;font-weight:700;color:transparent;
+    transition:color .12s;
+  }
+  .sp-attach input:checked ~ .sp-attach__mark{
+    background:var(--ink);border-color:var(--ink);
+  }
+  .sp-attach input:checked ~ .sp-attach__mark::after{
+    color:var(--surface);
+  }
+  .sp-attach__text{font-size:12px;font-weight:600;color:var(--ink-2);}
   .sp-input-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
   @media (max-width:480px){.sp-input-grid{grid-template-columns:1fr;}}
   .sp-full{grid-column:1/-1;}
@@ -533,8 +558,8 @@
     </button>
     <div class="tabs" role="tablist">
       <button class="tab" role="tab" data-tab="backup" aria-selected="true">로그 백업</button>
-      <button class="tab" role="tab" data-tab="input" aria-selected="false">로그 변환</button>
       <button class="tab" role="tab" data-tab="status" aria-selected="false">상태창</button>
+      <button class="tab" role="tab" data-tab="input" aria-selected="false">로그 변환</button>
     </div>
     <button class="icon-btn" id="help-btn" title="도움말" aria-label="도움말">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M9.2 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.6 2.4-2.6 4"/><path d="M12 17.4v.01"/></svg>
@@ -641,29 +666,6 @@
         </details>
       </section>
 
-      <!-- ===================== 로그 변환 ===================== -->
-      <section class="panel" data-panel="input">
-        <h2 class="col-title">로그 변환</h2>
-
-        <div class="section">
-          <div class="io-grid">
-            <div>
-              <div class="section__head">외국어 (원문)</div>
-              <textarea id="in-foreign" placeholder="Bonjour.&#10;Comment ça va?"></textarea>
-            </div>
-            <div>
-              <div class="section__head">한국어 (번역)</div>
-              <textarea id="in-korean" placeholder="안녕.&#10;잘 지내?"></textarea>
-            </div>
-          </div>
-        </div>
-
-        <div class="section">
-          <div class="section__head">복사될 내용</div>
-          <div class="outprev" id="out-prev"></div>
-        </div>
-      </section>
-
       <!-- ===================== 상태창 생성 ===================== -->
       <section class="panel" data-panel="status">
         <h2 class="col-title">상태창</h2>
@@ -707,16 +709,23 @@
             </div>
           </div>
           <div class="sp-char-inputs">
-            <div class="section__head"><span id="sp-head-think">💭 THINKING</span></div>
-            <div class="sp-field"><textarea id="sp-thinking" placeholder="오늘따라 유난히 귀엽게 굴어서 곤란하다."></textarea></div>
+            <div class="section__head"><span id="sp-head-think">💭 Thinking</span></div>
+            <div class="sp-field"><textarea id="sp-thinking" rows="2" placeholder="오늘따라 유난히 귀엽게 굴어서 곤란하다."></textarea></div>
           </div>
           <div class="sp-char-inputs" style="margin-bottom:0">
-            <div class="section__head"><span id="sp-head-etc">🤍 ETC</span></div>
-            <div class="sp-field"><textarea id="sp-etc" placeholder="· 저녁 7시 레스토랑 예약&#10;· 주말에 같이 영화 보기"></textarea></div>
+            <div class="section__head"><span id="sp-head-etc">🤍 Etc</span></div>
+            <div class="sp-field"><textarea id="sp-etc" rows="2" placeholder="· 저녁 7시 레스토랑 예약&#10;· 주말에 같이 영화 보기"></textarea></div>
           </div>
         </div>
 
-        <details class="fold" style="margin-top:16px">
+
+        <label class="sp-attach">
+          <input type="checkbox" id="sp-attach-chk">
+          <span class="sp-attach__mark"></span>
+          <span class="sp-attach__text">로그 백업에 포함</span>
+        </label>
+
+        <details class="fold" style="margin-top:10px">
           <summary>미리보기<svg class="fold__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>
           <div class="fold__body">
             <div class="sp-preview-box" id="sp-preview"></div>
@@ -727,6 +736,29 @@
           <summary>복사될 HTML 미리보기<svg class="fold__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6l4 4 4-4"/></svg></summary>
           <div class="fold__body"><div class="sp-html-prev" id="sp-html-prev"></div></div>
         </details>
+      </section>
+
+      <!-- ===================== 로그 변환 ===================== -->
+      <section class="panel" data-panel="input">
+        <h2 class="col-title">로그 변환</h2>
+
+        <div class="section">
+          <div class="io-grid">
+            <div>
+              <div class="section__head">외국어 (원문)</div>
+              <textarea id="in-foreign" placeholder="Bonjour.&#10;Comment ça va?"></textarea>
+            </div>
+            <div>
+              <div class="section__head">한국어 (번역)</div>
+              <textarea id="in-korean" placeholder="안녕.&#10;잘 지내?"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="section">
+          <div class="section__head">복사될 내용</div>
+          <div class="outprev" id="out-prev"></div>
+        </div>
       </section>
 
       </div>
@@ -743,14 +775,14 @@
           </button>
           <button class="act act--ghost" id="clear-backup">비우기</button>
         </div>
-        <div class="dockset" data-dock="input">
-          <button class="act act--primary" id="copy-input">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
-            복사
-          </button>
-          <button class="act act--ghost" id="clear-input">비우기</button>
-        </div>
         <div class="dockset" data-dock="status">
+          <button class="act act--primary" id="copy-status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
+            HTML 복사
+          </button>
+          <button class="act act--ghost" id="clear-status">비우기</button>
+        </div>
+        <div class="dockset" data-dock="input">
           <button class="act act--primary" id="copy-status">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2.2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>
             HTML 복사
@@ -1187,6 +1219,10 @@
   }
   $('copy-backup').addEventListener('click',function(){
     var html=buildTistoryHTML();
+    if($('sp-attach-chk').checked){
+      var spHtml=spBuildHTML();
+      if(spHtml) html = html + '\n' + spHtml;
+    }
     if(!html.trim()){ toast('편집창이 비어 있어요.'); return; }
     copyText(html,'HTML을 복사했어요. 티스토리 HTML 모드에 붙여넣으세요.');
   });
@@ -1434,6 +1470,14 @@
   });
 
   spLoadPresets(); spLoadInputs(); spRenderPresets(); spApplyPreset(); spRenderPreview();
+
+  // 체크박스 상태 저장/복원
+  (function(){
+    var chk=$('sp-attach-chk');
+    var saved=lsGet('loghelper-sp-attach');
+    if(saved==='1') chk.checked=true;
+    chk.addEventListener('change',function(){ lsSet('loghelper-sp-attach', chk.checked?'1':'0'); });
+  })();
 
 })();
 </script>
