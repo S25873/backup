@@ -197,7 +197,13 @@ function getLines() {
   // 이름 | "대사" 처리 (이름은 아무거나)
   const sp = $('speaker').value;
   const speakerRe = /^\s*[^|\n]{1,40}?\s*[|｜]\s*["“”](.*?)["“”]?\s*$/;
-  if (sp === 'strip') lines = lines.map(l => speakerRe.test(l) ? l.replace(speakerRe, '$1') : l);
+  // 세로줄 없이 줄 전체가 "따옴표"로 감싸진 경우
+  const quoteRe = /^\s*["“”](.*)["“”]\s*$/;
+  if (sp === 'strip') lines = lines.map(l => {
+    if (speakerRe.test(l)) return l.replace(speakerRe, '$1');
+    if (quoteRe.test(l)) return l.replace(quoteRe, '$1');
+    return l;
+  });
   if (sp === 'line') lines = lines.filter(l => !speakerRe.test(l));
   if ($('spaces').checked) lines = lines.map(l => l.replace(/[ \t]{2,}/g, ' '));
   if ($('trim').checked) lines = lines.map(l => l.trim());
